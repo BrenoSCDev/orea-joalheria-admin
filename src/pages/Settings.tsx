@@ -45,7 +45,7 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
     description: "O WhatsApp é o principal canal de conversão do site: todos os botões “Tenho interesse” usam este número.",
     fields: [
       { key: "whatsapp_number", label: "Número do WhatsApp", inputMode: "numeric", hint: "Somente números, com DDI e DDD. Ex.: 5511999999999", placeholder: "5511999999999" },
-      { key: "whatsapp_message", label: "Mensagem inicial", hint: "{produto} é substituído pelo nome da peça.", placeholder: "Olá! Tenho interesse na peça {produto}." },
+      { key: "whatsapp_message", label: "Mensagem inicial", hint: "{produto} é substituído pelo nome da peça e {codigo} pelo código (SKU). Sem {codigo}, o código é incluído automaticamente após o nome.", placeholder: "Olá! Tenho interesse na peça {produto}." },
       { key: "phone", label: "Telefone", inputMode: "tel" },
       { key: "email", label: "E-mail", inputMode: "email" },
       { key: "address", label: "Endereço", multiline: true, rows: 2 },
@@ -85,7 +85,7 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
   {
     title: "Campanha Grupo VIP",
     description:
-      "Ao clicar nos banners da Black Oréa (carrossel e banner do Grupo VIP), o cliente abre o WhatsApp da Oréa com esta mensagem pedindo para entrar no grupo. O link do grupo não fica público no site.",
+      "Ao clicar nos banners de campanha (Natal no carrossel e banner do Grupo VIP), o cliente abre o WhatsApp da Oréa com esta mensagem pedindo para entrar no grupo. O link do grupo não fica público no site.",
     fields: [
       {
         key: "vip_whatsapp_message",
@@ -93,7 +93,7 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
         multiline: true,
         rows: 2,
         wide: true,
-        placeholder: "Olá! Gostaria de entrar no Grupo VIP da Oréa para aproveitar a Black Oréa.",
+        placeholder: "Olá! Gostaria de entrar no Grupo VIP da Oréa para aproveitar as ofertas de Natal.",
         hint: "Enviada para o número de WhatsApp configurado acima. Vazio = mensagem padrão.",
       },
     ],
@@ -157,7 +157,7 @@ const Settings = () => {
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
 
   const digits = (form.whatsapp_number ?? "").replace(/\D/g, "");
-  const waPreview = digits ? `https://wa.me/${digits}?text=${encodeURIComponent((form.whatsapp_message || "Olá!").replace("{produto}", "Anel Solitário"))}` : null;
+  const waPreview = digits ? `https://wa.me/${digits}?text=${encodeURIComponent((form.whatsapp_message || "Olá!").replace("{produto}", (form.whatsapp_message || "").includes("{codigo}") ? "Anel Solitário" : "Anel Solitário (Cód. AN-0123)").replace(/\{codigo\}/g, "AN-0123"))}` : null;
 
   return (
     <form id="settings-form" onSubmit={onSubmit} className="pb-24">
